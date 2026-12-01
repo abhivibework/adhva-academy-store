@@ -17,6 +17,9 @@ export async function Footer() {
           <Link href="/catalog" className="hover:text-gold-dark">
             Catalogue
           </Link>
+          <Link href="/blog" className="hover:text-gold-dark">
+            Blog
+          </Link>
         </div>
       </div>
     </footer>

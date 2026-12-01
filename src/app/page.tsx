@@ -1,14 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PostGrid } from "@/components/PostCard";
 import { ProductGrid } from "@/components/ProductGrid";
 import { ShopContainer } from "@/components/ShopFrame";
+import { listPublishedPosts } from "@/lib/blog";
 import { getSettings } from "@/lib/settings";
 import { listStorefrontProducts } from "@/lib/storefront";
 
 export default async function HomePage() {
-  const [settings, products] = await Promise.all([
+  const [settings, products, posts] = await Promise.all([
     getSettings(),
     listStorefrontProducts(),
+    listPublishedPosts(3),
   ]);
 
   return (
@@ -52,6 +55,21 @@ export default async function HomePage() {
         </div>
         <ProductGrid products={products.slice(0, 6)} />
       </ShopContainer>
+
+      {posts.length ? (
+        <ShopContainer>
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <div>
+              <p className="text-xs tracking-[0.22em] text-gold-dark uppercase">Journal</p>
+              <h2 className="mt-2 font-serif text-3xl">From the blog</h2>
+            </div>
+            <Link href="/blog" className="text-sm text-muted hover:text-gold-dark">
+              All articles
+            </Link>
+          </div>
+          <PostGrid posts={posts} />
+        </ShopContainer>
+      ) : null}
     </>
   );
 }

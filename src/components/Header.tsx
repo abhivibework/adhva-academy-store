@@ -47,6 +47,9 @@ export async function Header() {
           <Link href="/catalog" className="text-foreground/80 hover:text-gold-dark">
             Catalogue
           </Link>
+          <Link href="/blog" className="text-foreground/80 hover:text-gold-dark">
+            Blog
+          </Link>
           <Link href="/cart" className="text-foreground/80 hover:text-gold-dark">
             Cart{cartCount > 0 ? ` (${cartCount})` : ""}
           </Link>
