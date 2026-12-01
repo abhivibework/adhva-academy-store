@@ -12,7 +12,7 @@ export default function NewPostPage() {
     <div>
       <p className="text-sm">
         <Link href="/admin/blog" className="text-muted hover:text-gold-dark">
-          ← Blog
+          ← Articles
         </Link>
       </p>
       <h1 className="mt-4 mb-10 font-serif text-4xl">New article</h1>

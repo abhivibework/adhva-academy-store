@@ -5,6 +5,7 @@ import { DeletePostButton } from "@/components/admin/DeletePostButton";
 import { PostForm } from "@/components/admin/PostForm";
 import { isPublicPost } from "@/lib/blog";
 import { prisma } from "@/lib/prisma";
+import { postPath } from "@/lib/sections";
 import { blobConfigured } from "@/lib/storage";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default async function EditPostPage({
     <div>
       <p className="text-sm">
         <Link href="/admin/blog" className="text-muted hover:text-gold-dark">
-          ← Blog
+          ← Articles
         </Link>
       </p>
       <div className="mt-4 mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -32,11 +33,11 @@ export default async function EditPostPage({
           <h1 className="font-serif text-4xl">Edit article</h1>
           <p className="mt-2 text-muted">
             {isPublicPost(post) ? (
-              <Link href={`/blog/${post.slug}`} className="hover:text-gold-dark">
-                /blog/{post.slug} ↗
+              <Link href={postPath(post)} className="hover:text-gold-dark">
+                {postPath(post)} ↗
               </Link>
             ) : (
-              `/blog/${post.slug} · not public yet`
+              `${postPath(post)} · not public yet`
             )}
           </p>
         </div>

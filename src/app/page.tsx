@@ -11,7 +11,7 @@ export default async function HomePage() {
   const [settings, products, posts] = await Promise.all([
     getSettings(),
     listStorefrontProducts(),
-    listPublishedPosts(3),
+    listPublishedPosts({ take: 3 }),
   ]);
 
   return (
@@ -60,12 +60,14 @@ export default async function HomePage() {
         <ShopContainer>
           <div className="mb-10 flex items-end justify-between gap-6">
             <div>
-              <p className="text-xs tracking-[0.22em] text-gold-dark uppercase">Journal</p>
-              <h2 className="mt-2 font-serif text-3xl">From the blog</h2>
+              <p className="text-xs tracking-[0.22em] text-gold-dark uppercase">Read</p>
+              <h2 className="mt-2 font-serif text-3xl">Latest articles</h2>
             </div>
-            <Link href="/blog" className="text-sm text-muted hover:text-gold-dark">
-              All articles
-            </Link>
+            <div className="flex gap-5 text-sm text-muted">
+              <Link href="/blog" className="hover:text-gold-dark">Blog</Link>
+              <Link href="/current-affairs" className="hover:text-gold-dark">Current affairs</Link>
+              <Link href="/resources" className="hover:text-gold-dark">Resources</Link>
+            </div>
           </div>
           <PostGrid posts={posts} />
         </ShopContainer>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { formatPostDate, isPublicPost } from "@/lib/blog";
 import { prisma } from "@/lib/prisma";
+import { postPath, SECTIONS } from "@/lib/sections";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -21,9 +22,9 @@ export default async function AdminBlogPage() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl">Blog</h1>
+          <h1 className="font-serif text-4xl">Articles</h1>
           <p className="mt-2 max-w-xl text-muted">
-            Articles, study guides, and announcements. Drafts stay private until you
+            Blog posts, current affairs, and resources. Drafts stay private until you
             publish them.
           </p>
         </div>
@@ -39,7 +40,7 @@ export default async function AdminBlogPage() {
         <div className="mt-10">
           <EmptyState
             title="No articles yet"
-            body="Write your first article. It appears on the public Blog page once published."
+            body="Write your first article. It appears on the site once published."
           />
         </div>
       ) : (
@@ -48,6 +49,7 @@ export default async function AdminBlogPage() {
             <thead>
               <tr className="border-b border-line text-xs tracking-[0.16em] text-muted uppercase">
                 <th className="py-3 pr-4 font-normal">Article</th>
+                <th className="py-3 pr-4 font-normal">Section</th>
                 <th className="py-3 pr-4 font-normal">Category</th>
                 <th className="py-3 pr-4 font-normal">Status</th>
                 <th className="py-3 font-normal"> </th>
@@ -63,8 +65,9 @@ export default async function AdminBlogPage() {
                     >
                       {post.title}
                     </Link>
-                    <p className="mt-1 text-xs text-muted">/blog/{post.slug}</p>
+                    <p className="mt-1 text-xs text-muted">{postPath(post)}</p>
                   </td>
+                  <td className="py-4 pr-4">{SECTIONS[post.section].label}</td>
                   <td className="py-4 pr-4 text-muted">{post.category || "—"}</td>
                   <td className="py-4 pr-4">
                     <span className={isPublicPost(post) ? "text-gold-dark" : "text-muted"}>
@@ -78,7 +81,7 @@ export default async function AdminBlogPage() {
                       </Link>
                       {isPublicPost(post) ? (
                         <Link
-                          href={`/blog/${post.slug}`}
+                          href={postPath(post)}
                           className="text-muted hover:text-gold-dark"
                         >
                           View

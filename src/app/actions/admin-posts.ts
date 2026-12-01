@@ -3,9 +3,11 @@
 import { access } from "fs/promises";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { PostSection } from "@prisma/client";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
+import { postPath, RESERVED_SLUGS, resourceTypeByLabel, SECTIONS } from "@/lib/sections";
 import { uniqueSlug } from "@/lib/slug";
 import { isBlobUrl, isStoredUpload, removeStoredUpload } from "@/lib/storage";
 import { absoluteUploadPath } from "@/lib/uploads";
@@ -15,6 +17,7 @@ const postSchema = z.object({
   slug: z.string().trim().max(120).optional(),
   excerpt: z.string().trim().max(400, "Keep the summary under 400 characters."),
   body: z.string().trim().min(1, "Write the article before saving."),
+  section: z.enum(PostSection),
   category: z.string().trim().max(60),
   authorName: z.string().trim().max(80),
   publishedAt: z.string().trim().optional(),
@@ -36,12 +39,20 @@ function parsePostForm(formData: FormData) {
     slug: formData.get("slug") || undefined,
     excerpt: formData.get("excerpt") ?? "",
     body: formData.get("body"),
+    section: formData.get("section") || "BLOG",
     category: formData.get("category") ?? "",
     authorName: formData.get("authorName") ?? "",
     publishedAt: formData.get("publishedAt") || undefined,
   });
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? "Check the form.");
+  }
+  if (
+    parsed.data.section === "RESOURCES" &&
+    parsed.data.category &&
+    !resourceTypeByLabel(parsed.data.category)
+  ) {
+    throw new Error("Choose a resource type.");
   }
   return {
     ...parsed.data,
@@ -63,12 +74,18 @@ async function readCover(formData: FormData) {
   return value;
 }
 
-function revalidateBlog(slug?: string) {
+function revalidateBlog(post?: { section: PostSection; slug: string }) {
   revalidatePath("/admin");
   revalidatePath("/admin/blog");
-  revalidatePath("/blog");
   revalidatePath("/");
-  if (slug) revalidatePath(`/blog/${slug}`);
+  for (const info of Object.values(SECTIONS)) revalidatePath(info.path, "layout");
+  if (post) revalidatePath(postPath(post));
+}
+
+async function slugTaken(candidate: string, exceptId?: string) {
+  if (RESERVED_SLUGS.has(candidate)) return true;
+  const found = await prisma.post.findUnique({ where: { slug: candidate } });
+  return Boolean(found && found.id !== exceptId);
 }
 
 export async function createPostAction(
@@ -76,14 +93,13 @@ export async function createPostAction(
   formData: FormData,
 ): Promise<PostFormState> {
   await requireAdmin();
-  let slug: string;
+  let saved: { section: PostSection; slug: string };
 
   try {
     const data = parsePostForm(formData);
     const coverPath = await readCover(formData);
-    slug = await uniqueSlug(data.slug || data.title, async (candidate) =>
-      Boolean(await prisma.post.findUnique({ where: { slug: candidate } })),
-    );
+    const slug = await uniqueSlug(data.slug || data.title, (candidate) => slugTaken(candidate));
+    saved = { section: data.section, slug };
 
     await prisma.post.create({
       data: {
@@ -91,6 +107,7 @@ export async function createPostAction(
         slug,
         excerpt: data.excerpt,
         body: data.body,
+        section: data.section,
         category: data.category,
         authorName: data.authorName,
         coverPath,
@@ -102,7 +119,7 @@ export async function createPostAction(
     return { error: error instanceof Error ? error.message : "Could not save article." };
   }
 
-  revalidateBlog(slug);
+  revalidateBlog(saved);
   redirect("/admin/blog");
 }
 
@@ -114,20 +131,19 @@ export async function updatePostAction(
   await requireAdmin();
   const existing = await prisma.post.findUnique({ where: { id: postId } });
   if (!existing) return { error: "Article not found." };
-  let slug = existing.slug;
+  let saved: { section: PostSection; slug: string } = existing;
 
   try {
     const data = parsePostForm(formData);
     const coverPath = await readCover(formData);
     const removeCover = formData.get("removeCover") === "on";
 
+    let slug = existing.slug;
     const requested = (data.slug || data.title).trim();
     if (requested && requested !== existing.slug) {
-      slug = await uniqueSlug(requested, async (candidate) => {
-        const found = await prisma.post.findUnique({ where: { slug: candidate } });
-        return Boolean(found && found.id !== postId);
-      });
+      slug = await uniqueSlug(requested, (candidate) => slugTaken(candidate, postId));
     }
+    saved = { section: data.section, slug };
 
     const publishedAt =
       data.publishedAt ??
@@ -140,6 +156,7 @@ export async function updatePostAction(
         slug,
         excerpt: data.excerpt,
         body: data.body,
+        section: data.section,
         category: data.category,
         authorName: data.authorName,
         coverPath: coverPath ?? (removeCover ? null : existing.coverPath),
@@ -155,8 +172,8 @@ export async function updatePostAction(
     return { error: error instanceof Error ? error.message : "Could not update article." };
   }
 
-  revalidateBlog(existing.slug);
-  revalidateBlog(slug);
+  revalidateBlog(existing);
+  revalidateBlog(saved);
   redirect("/admin/blog");
 }
 
@@ -166,6 +183,6 @@ export async function deletePostAction(postId: string) {
   if (!post) return;
   await prisma.post.delete({ where: { id: postId } });
   if (post.coverPath) await removeStoredUpload(post.coverPath);
-  revalidateBlog(post.slug);
+  revalidateBlog(post);
   redirect("/admin/blog");
 }

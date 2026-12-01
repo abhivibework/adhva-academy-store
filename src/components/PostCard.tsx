@@ -2,13 +2,15 @@ import Link from "next/link";
 import type { Post } from "@prisma/client";
 import { formatPostDate, postCoverUrl, postSummary } from "@/lib/blog";
 import { readingMinutes } from "@/lib/markdown";
+import { postPath, SECTIONS } from "@/lib/sections";
 
 export function PostCard({ post }: { post: Post }) {
   const cover = postCoverUrl(post);
+  const href = postPath(post);
 
   return (
     <article className="group flex flex-col">
-      <Link href={`/blog/${post.slug}`} className="block">
+      <Link href={href} className="block">
         <div className="aspect-[16/9] overflow-hidden border border-line bg-[#f4f1ea]">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -20,7 +22,7 @@ export function PostCard({ post }: { post: Post }) {
             />
           ) : (
             <div className="flex h-full items-center justify-center px-6 text-center font-serif text-xl text-foreground/70">
-              {post.category || "Adhva Journal"}
+              {post.category || SECTIONS[post.section].label}
             </div>
           )}
         </div>
@@ -29,7 +31,7 @@ export function PostCard({ post }: { post: Post }) {
         {[post.category, formatPostDate(post.publishedAt)].filter(Boolean).join(" · ")}
       </p>
       <h3 className="mt-2 font-serif text-2xl leading-snug">
-        <Link href={`/blog/${post.slug}`} className="hover:text-gold-dark">
+        <Link href={href} className="hover:text-gold-dark">
           {post.title}
         </Link>
       </h3>

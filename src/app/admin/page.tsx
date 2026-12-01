@@ -43,7 +43,7 @@ export default async function AdminOverviewPage() {
     { href: "/admin/products", label: "Products", value: productCount, note: `${listedCount} listed digitally` },
     { href: "/admin/inventory", label: "Hardcopy titles", value: physicalCount, note: `${lowStockCount} at or below threshold` },
     { href: "/admin/orders", label: "Open orders", value: pendingOrders, note: `${paidOrders} paid` },
-    { href: "/admin/blog", label: "Blog articles", value: publishedPosts, note: `${draftPosts} draft${draftPosts === 1 ? "" : "s"}` },
+    { href: "/admin/blog", label: "Articles", value: publishedPosts, note: `${draftPosts} draft${draftPosts === 1 ? "" : "s"}` },
     {
       href: "/admin/settings",
       label: "Gateways",

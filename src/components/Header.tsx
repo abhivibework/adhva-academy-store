@@ -47,6 +47,12 @@ export async function Header() {
           <Link href="/catalog" className="text-foreground/80 hover:text-gold-dark">
             Catalogue
           </Link>
+          <Link href="/current-affairs" className="text-foreground/80 hover:text-gold-dark">
+            Current affairs
+          </Link>
+          <Link href="/resources" className="text-foreground/80 hover:text-gold-dark">
+            Resources
+          </Link>
           <Link href="/blog" className="text-foreground/80 hover:text-gold-dark">
             Blog
           </Link>

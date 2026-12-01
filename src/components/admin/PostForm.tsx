@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import type { Post } from "@prisma/client";
+import type { Post, PostSection } from "@prisma/client";
 import {
   createPostAction,
   updatePostAction,
@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/admin-posts";
 import { uploadAdminFile } from "@/lib/admin-upload-client";
 import { Markdown, readingMinutes } from "@/lib/markdown";
+import { RESOURCE_TYPES, SECTION_ORDER, SECTIONS } from "@/lib/sections";
 import { COVER_MAX_BYTES, formatMaxSize } from "@/lib/upload-limits";
 
 const fieldClass =
@@ -39,6 +40,7 @@ export function PostForm({ post, useBlob = false }: { post?: Post; useBlob?: boo
   const [state, formAction, pending] = useActionState<PostFormState, FormData>(action, null);
   const [body, setBody] = useState(post?.body ?? "");
   const [tab, setTab] = useState<"write" | "preview">("write");
+  const [section, setSection] = useState<PostSection>(post?.section ?? "BLOG");
   const [uploading, setUploading] = useState(false);
   const [uploadLabel, setUploadLabel] = useState("Uploading image…");
   const [clientError, setClientError] = useState<string | null>(null);
@@ -92,6 +94,35 @@ export function PostForm({ post, useBlob = false }: { post?: Post; useBlob?: boo
 
   return (
     <form action={submit} className="max-w-3xl space-y-6">
+      <fieldset>
+        <legend className={labelClass}>Section</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SECTION_ORDER.map((value) => (
+            <label
+              key={value}
+              className={`cursor-pointer border px-4 py-2 text-sm ${
+                section === value
+                  ? "border-foreground bg-foreground text-paper"
+                  : "border-line bg-paper hover:border-gold"
+              }`}
+            >
+              <input
+                type="radio"
+                name="section"
+                value={value}
+                checked={section === value}
+                onChange={() => setSection(value)}
+                className="sr-only"
+              />
+              {SECTIONS[value].label}
+            </label>
+          ))}
+        </div>
+        <p className="mt-1 text-sm text-muted">
+          Appears under {SECTIONS[section].path} on the site.
+        </p>
+      </fieldset>
+
       <label className="block">
         <span className={labelClass}>Title</span>
         <input
@@ -180,15 +211,41 @@ export function PostForm({ post, useBlob = false }: { post?: Post; useBlob?: boo
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <label className="block">
-          <span className={labelClass}>Category</span>
-          <input
-            name="category"
-            defaultValue={post?.category}
-            placeholder="e.g. KPSC, Current affairs, Study tips"
-            className={fieldClass}
-          />
-        </label>
+        {section === "RESOURCES" ? (
+          <label className="block">
+            <span className={labelClass}>Resource type</span>
+            <select
+              key="resource-type"
+              name="category"
+              defaultValue={
+                RESOURCE_TYPES.some((type) => type.label === post?.category) ? post?.category : ""
+              }
+              className={fieldClass}
+            >
+              <option value="">General</option>
+              {RESOURCE_TYPES.map((type) => (
+                <option key={type.slug} value={type.label}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label className="block">
+            <span className={labelClass}>Category</span>
+            <input
+              key="category"
+              name="category"
+              defaultValue={post?.category}
+              placeholder={
+                section === "CURRENT_AFFAIRS"
+                  ? "e.g. Karnataka, Economy, Monthly compilation"
+                  : "e.g. KPSC, Study tips"
+              }
+              className={fieldClass}
+            />
+          </label>
+        )}
         <label className="block">
           <span className={labelClass}>Author</span>
           <input

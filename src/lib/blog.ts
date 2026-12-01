@@ -1,23 +1,42 @@
 import { cache } from "react";
-import type { Post } from "@prisma/client";
+import type { Post, PostSection } from "@prisma/client";
 import { markdownToPlainText } from "@/lib/markdown";
 import { prisma } from "@/lib/prisma";
-
-function publishedNow() {
-  return { isPublished: true, publishedAt: { lte: new Date() } };
-}
 
 export function isPublicPost(post: Pick<Post, "isPublished" | "publishedAt">) {
   return post.isPublished && Boolean(post.publishedAt) && post.publishedAt! <= new Date();
 }
 
-export async function listPublishedPosts(take?: number) {
+export async function listPublishedPosts({
+  section,
+  category,
+  take,
+}: { section?: PostSection; category?: string; take?: number } = {}) {
   try {
     return await prisma.post.findMany({
-      where: publishedNow(),
+      where: {
+        isPublished: true,
+        publishedAt: { lte: new Date() },
+        ...(section ? { section } : {}),
+        ...(category ? { category } : {}),
+      },
       orderBy: { publishedAt: "desc" },
       take,
     });
+  } catch {
+    return [];
+  }
+}
+
+export async function listCategories(section: PostSection) {
+  try {
+    const rows = await prisma.post.findMany({
+      where: { section, isPublished: true, publishedAt: { lte: new Date() }, NOT: { category: "" } },
+      select: { category: true },
+      distinct: ["category"],
+      orderBy: { category: "asc" },
+    });
+    return rows.map((row) => row.category);
   } catch {
     return [];
   }
