@@ -16,6 +16,8 @@ export default async function AdminOverviewPage() {
     pendingOrders,
     paidOrders,
     settings,
+    publishedPosts,
+    draftPosts,
   ] = await Promise.all([
     prisma.product.count({ where: { archivedAt: null } }),
     prisma.product.count({
@@ -33,12 +35,15 @@ export default async function AdminOverviewPage() {
     prisma.order.count({ where: { status: "PENDING" } }),
     prisma.order.count({ where: { status: "PAID" } }),
     getSettings(),
+    prisma.post.count({ where: { isPublished: true } }),
+    prisma.post.count({ where: { isPublished: false } }),
   ]);
 
   const cards = [
     { href: "/admin/products", label: "Products", value: productCount, note: `${listedCount} listed digitally` },
     { href: "/admin/inventory", label: "Hardcopy titles", value: physicalCount, note: `${lowStockCount} at or below threshold` },
     { href: "/admin/orders", label: "Open orders", value: pendingOrders, note: `${paidOrders} paid` },
+    { href: "/admin/blog", label: "Articles", value: publishedPosts, note: `${draftPosts} draft${draftPosts === 1 ? "" : "s"}` },
     {
       href: "/admin/settings",
       label: "Gateways",

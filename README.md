@@ -37,6 +37,10 @@ Open [http://localhost:3000](http://localhost:3000). Sign in with the admin emai
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` | Razorpay INR checkout |
 | `CASHFREE_APP_ID` / `CASHFREE_SECRET_KEY` / `CASHFREE_WEBHOOK_SECRET` / `CASHFREE_ENV` | Cashfree PG (`sandbox` or `production`). Webhook HMAC uses `CASHFREE_WEBHOOK_SECRET` if set, otherwise `CASHFREE_SECRET_KEY`. |
 
+## Articles (blog, current affairs, resources)
+
+Admin → Articles writes Markdown articles into three sections: `/blog`, `/current-affairs` and `/resources` (with `/resources/mcqs`, `/pyqs`, `/scert-notes`, `/strategy`). These paths match the old adhvaacademy.in site; see [docs/adhvaacademy-in](docs/adhvaacademy-in/README.md) for redirecting its links here.
+
 ## Webhook URLs
 
 Register these in each provider dashboard after the app is publicly reachable (`APP_URL` must match that host). Local webhooks need a tunnel.

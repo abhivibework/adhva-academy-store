@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    { "source": "/blog", "destination": "https://adhvaacademy.com/blog", "permanent": false },
+    { "source": "/blog/:slug*", "destination": "https://adhvaacademy.com/blog/:slug*", "permanent": false },
+    { "source": "/current-affairs", "destination": "https://adhvaacademy.com/current-affairs", "permanent": false },
+    { "source": "/adhva-monthly-current-affairs", "destination": "https://adhvaacademy.com/current-affairs", "permanent": false },
+    { "source": "/resources", "destination": "https://adhvaacademy.com/resources", "permanent": false },
+    { "source": "/resources/:path*", "destination": "https://adhvaacademy.com/resources/:path*", "permanent": false },
+    { "source": "/mcqs", "destination": "https://adhvaacademy.com/resources/mcqs", "permanent": false },
+    { "source": "/pyqs", "destination": "https://adhvaacademy.com/resources/pyqs", "permanent": false },
+    { "source": "/scert-notes", "destination": "https://adhvaacademy.com/resources/scert-notes", "permanent": false },
+    { "source": "/strategy", "destination": "https://adhvaacademy.com/resources/strategy", "permanent": false }
+  ]
+}
